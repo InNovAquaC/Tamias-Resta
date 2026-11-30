@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251d">
+<meta name="description" content="Εξάσκηση ταμία: μάθε να υπολογίζεις και να δίνεις σωστά ρέστα σε ευρώ.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Cashier Trainer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1712;--panel:#14251d;--panel2:#1b3026;--line:#294638;--green:#76e0a4;--muted:#a9bdb1;--red:#ff8f8f}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#10251d,#09120e 65%);color:#f3fff7;font:16px system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:20px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 20px}
+h1{font-size:25px;margin:0;letter-spacing:.3px}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--green);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px}
+.stat{text-align:center}.stat b{display:block;font-size:23px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+label{display:block;color:var(--muted);font-size:13px;margin:15px 0 7px}
+select,input{width:100%;background:#0d1b14;color:white;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit}
+.card{margin-top:16px;padding:20px}.center{text-align:center}.eyebrow{font-size:12px;letter-spacing:1px;color:var(--muted)}.money{font-size:35px;font-weight:800;margin:4px 0 14px}.pay{color:var(--green)}
+button{border:0;border-radius:12px;padding:14px 16px;font:700 15px system-ui;cursor:pointer;background:var(--green);color:#082014;width:100%;margin-top:12px}
+button.secondary{background:#20382c;color:#eafff1;border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px}.row>*{flex:1}.feedback{margin-top:14px;padding:14px;border-radius:13px;background:#0d1b14;border:1px solid var(--line);line-height:1.55}.good{color:var(--green)}.bad{color:var(--red)}
+.breakdown{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #20382c}.moneylist{display:flex;flex-wrap:wrap;gap:7px}.coin{padding:7px 10px;border:1px solid var(--line);border-radius:30px;background:var(--panel2);font-size:13px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.install{background:#193b2a;border:1px solid #34734e;padding:12px;border-radius:12px;margin:12px 0;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+@media(min-width:520px){main{padding-top:30px}.card{padding:25px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><h1>🧾 Cashier Trainer</h1><div class="sub">Εκπαίδευση ταμία · Ευρώ (€)</div></div><span class="pill">ΕΛΛΗΝΙΚΑ</span></header>
+<div id="installHelp" class="install hidden">📲 Για εγκατάσταση σε iPhone: πάτησε <b>Κοινή χρήση</b> στο Safari και μετά <b>Προσθήκη στην οθόνη Αφετηρίας</b>.</div>
+<section class="stats">
+<div class="stat"><b id="score">0</b><span>Σωστά</span></div><div class="stat"><b id="total">0</b><span>Απαντήσεις</span></div><div class="stat"><b id="streak">0 🔥</b><span>Σερί</span></div>
+</section>
+<label for="level">Επίπεδο δυσκολίας</label>
+<select id="level"><option value="0">Αρχάριος · μικρά ποσά</option><option value="1">Μεσαίος · καθημερινές αγορές</option><option value="2">Προχωρημένος · μεγάλα ποσά</option><option value="3">Μικτά · τυχαίες συναλλαγές</option></select>
+<div class="card">
+<div class="center"><div class="eyebrow">ΑΞΙΑ ΑΓΟΡΑΣ</div><div class="money" id="price">3,50 €</div><div class="eyebrow">Ο ΠΕΛΑΤΗΣ ΠΛΗΡΩΝΕΙ</div><div class="money pay" id="payment">5,00 €</div></div>
+<div class="eyebrow center">Πόσα ρέστα πρέπει να δώσεις;</div>
+<label for="answer">Η απάντησή σου (€)</label>
+<input id="answer" inputmode="decimal" autocomplete="off" placeholder="π.χ. 1,50">
+<div class="row"><button id="check">Έλεγχος απάντησης</button><button id="hint" class="secondary">Υπόδειξη</button></div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div>
+<button id="next" class="hidden">Επόμενη συναλλαγή →</button>
+</div>
+<div class="card">
+<b>💶 Γνώρισε όλα τα χρήματα</b>
+<label>Κέρματα</label><div class="moneylist" id="coins"></div>
+<label>Χαρτονομίσματα</label><div class="moneylist" id="notes"></div>
+<p class="small">Σημείωση: το χαρτονόμισμα των 500€ δεν εκδίδεται πλέον, αλλά εξακολουθεί να είναι νόμιμο χρήμα. Στην εξάσκηση μπορείς να το χρησιμοποιείς.</p>
+</div>
+<div class="card">
+<b>💡 Κόλπο ταμία: μέτρα προς τα πάνω</b>
+<p class="small">Αν η αγορά είναι 7,80€ και ο πελάτης δώσει 10€, μέτρα: 7,80 → 8,00 (20 λεπτά) → 10,00 (2€). Σύνολο ρέστα: 2,20€.</p>
+</div>
+<button id="reset" class="secondary">Μηδενισμός βαθμολογίας</button>
+<footer>Η πρόοδός σου αποθηκεύεται σε αυτή τη συσκευή.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=c=>(c/100).toLocaleString('el-GR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const levels=[
+ [[199,200],[350,500],[780,1000],[1245,2000],[99,100],[475,500],[125,200],[265,500],[650,1000]],
+ [[1865,2000],[2740,5000],[6380,10000],[9999,10000],[14550,20000],[8635,10000],[1275,2000],[3270,5000],[4590,10000]],
+ [[23875,50000],[48640,50000],[12789,20000],[34995,50000],[7863,10000],[41947,50000],[59990,100000],[178450,200000],[275350,500000]],
+ []];
+const denominations=[['500€',50000],['200€',20000],['100€',10000],['50€',5000],['20€',2000],['10€',1000],['5€',500],['2€',200],['1€',100],['50 λεπτά',50],['20 λεπτά',20],['10 λεπτά',10],['5 λεπτά',5],['2 λεπτά',2],['1 λεπτό',1]];
+let current,answered=false,score=0,total=0,streak=0,seconds=0,timer=null;
+function randomQuestion(){
+ const l=+$('level').value;let pair;
+ if(l===3){let price=Math.floor(Math.random()*49999)+1;let pays=[500,1000,2000,5000,10000,20000,50000];let p=pays.find(x=>x>price);if(!p)p=50000;pair=[price,p]}
+ else {const arr=levels[l];pair=arr[Math.floor(Math.random()*arr.length)]}
+ current={price:pair[0],pay:pair[1],change:pair[1]-pair[0]};answered=false;
+ $('price').textContent=fmt(current.price);$('payment').textContent=fmt(current.pay);
+ $('answer').value='';$('answer').disabled=false;$('feedback').classList.add('hidden');$('next').classList.add('hidden');$('check').disabled=false;$('answer').focus({preventScroll:true});
+}
+function renderStats(){$('score').textContent=score;$('total').textContent=total;$('streak').textContent=streak+' 🔥'}
+function breakdown(amount){let rem=amount,out=[];for(const [name,value] of denominations){let n=Math.floor(rem/value);if(n){out.push([name,n]);rem-=n*value}}return out}
+function check(){if(answered)return;let raw=$('answer').value.trim().replace(',','.');if(!raw||!Number.isFinite(Number(raw)))return;let value=Math.round(Number(raw)*100);let ok=value===current.change;answered=true;total++;if(ok){score++;streak++}else streak=0;renderStats();
+let html=ok?'<b class="good">✓ Μπράβο! Σωστή απάντηση!</b>':'<b class="bad">✕ Όχι ακριβώς.</b><br>Τα σωστά ρέστα είναι <b>'+fmt(current.change)+'</b>.';
+html+='<hr style="border-color:#294638"><b>Μια σωστή κατανομή ρέστων:</b>';
+for(const [name,n] of breakdown(current.change))html+='<div class="breakdown"><span>'+name+'</span><b>× '+n+'</b></div>';
+html+='<p class="small">Μπορείς να δώσεις και διαφορετικό συνδυασμό κερμάτων/χαρτονομισμάτων, αρκεί το σύνολο να είναι σωστό.</p>';
+$('feedback').innerHTML=html;$('feedback').classList.remove('hidden');$('answer').disabled=true;$('check').disabled=true;$('next').classList.remove('hidden');
+}
+$('check').addEventListener('click',check);$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')check()});$('next').addEventListener('click',randomQuestion);$('level').addEventListener('change',randomQuestion);
+$('hint').addEventListener('click',()=>{let ch=current.change;let lower=Math.floor(current.price/100)*100;let toNext=lower+100-current.price;let rest=current.pay-(lower+100);$('feedback').innerHTML='<b>Υπόδειξη:</b><br>Μέτρα από '+fmt(current.price)+' μέχρι '+fmt(current.pay)+'. Προσπάθησε να φτάσεις πρώτα στο επόμενο ολόκληρο ευρώ και μετά συνέχισε.';$('feedback').classList.remove('hidden')});
+$('reset').addEventListener('click',()=>{score=0;total=0;streak=0;renderStats();randomQuestion()});
+$('coins').innerHTML=['0,01€','0,02€','0,05€','0,10€','0,20€','0,50€','1€','2€'].map(x=>'<span class="coin">'+x+'</span>').join('');
+$('notes').innerHTML=['5€','10€','20€','50€','100€','200€','500€'].map(x=>'<span class="coin">'+x+'</span>').join('');
+randomQuestion();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.navigator.standalone)$('installHelp').classList.remove('hidden');
+</script>
+</body></html>
